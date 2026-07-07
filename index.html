@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Распределитель Excel - Веб-версия</title>
+    
+    <!-- Подключаем SheetJS для работы с Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .panel h2 .icon {
+            margin-right: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            color: #34495e;
+            margin-bottom: 4px;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219a52;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d68910;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            width: auto;
+        }
+        
+        .buttons-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .buttons-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .target-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        
+        .target-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .target-item label {
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 60px;
+            color: #34495e;
+        }
+        
+        .target-item input {
+            width: 80px;
+            padding: 4px 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .file-upload {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .file-upload:hover {
+            border-color: #3498db;
+            background: #f7f9fa;
+        }
+        
+        .file-upload input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .file-upload .icon {
+            font-size: 32px;
+        }
+        
+        .file-upload .text {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 8px;
+        }
+        
+        .file-info {
+            background: #e8f4fd;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #2c3e50;
+        }
+        
+        .log-area {
+            background: #1a1a2e;
+            color: #00ff41;
+            border-radius: 6px;
+            padding: 12px;
+            height: 250px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .log-area .error {
+            color: #ff4444;
+        }
+        
+        .log-area .success {
+            color: #00ff41;
+        }
+        
+        .log-area .warning {
+            color: #ffaa00;
+        }
+        
+        .log-area .info {
+            color: #4fc3f7;
+        }
+        
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .preview-table th {
+            background: #34495e;
+            color: white;
+            padding: 6px 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .preview-table td {
+            padding: 4px 6px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        .preview-table .excluded {
+            background: #ffe6e6;
+        }
+        
+        .preview-table .total-row {
+            background: #e6f3ff;
+            font-weight: 600;
+        }
+        
+        .preview-table .empty {
+            color: #bdc3c7;
+        }
+        
+        .status-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-bar .status-text {
+            flex: 1;
+        }
+        
+        .status-bar .status-icon {
+            margin-right: 8px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #34495e;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-bar .progress-fill {
+            height: 100%;
+            background: #27ae60;
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .badge-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .badge-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .badge-info {
+            background: #3498db;
+            color: white;
+        }
+        
+        /* Стили для мобильных */
+        @media (max-width: 600px) {
+            .target-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons-row-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .panel {
+                padding: 12px;
+            }
+            
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ЛЕВАЯ ПАНЕЛЬ: Настройки -->
+    <div class="panel">
+        <h2><span class="icon">📂</span> 1. Загрузка файла</h2>
+        
+        <div class="file-upload" id="fileUpload">
+            <div class="icon">📁</div>
+            <div class="text">Нажмите или перетащите Excel файл</div>
+            <input type="file" id="fileInput" accept=".xlsx,.xls">
+        </div>
+        
+        <div id="fileInfo" class="file-info" style="display:none;">
+            <span id="fileName">Файл: </span>
+            <span id="fileSheets"></span>
+        </div>
+        
+        <h2 style="margin-top:15px;"><span class="icon">⚙️</span> 2. Настройки</h2>
+        
+        <div class="form-group">
+            <label>Имя листа:</label>
+            <input type="text" id="sheetName" value="Выдача книг">
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Строки с:</label>
+                <input type="number" id="startRow" value="3">
+            </div>
+            <div class="form-group">
+                <label>по:</label>
+                <input type="number" id="endRow" value="33">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>Исключить строки (через запятую):</label>
+            <input type="text" id="excludeRows" value="9,14,16,23,30">
+        </div>
+        
+        <h2><span class="icon">🎯</span> 3. Итоговые значения (строка 34)</h2>
+        
+        <div class="target-grid" id="targetGrid">
+            <!-- Заполняется JS -->
+        </div>
+        
+        <div class="form-group" style="margin-top:10px;">
+            <label>Режим распределения:</label>
+            <select id="distributeMode">
+                <option value="proportional">Пропорциональный</option>
+                <option value="random">Случайный</option>
+                <option value="balanced">Сбалансированный</option>
+            </select>
+        </div>
+        
+        <div class="buttons-row">
+            <button class="btn btn-success" onclick="distributeData()">🔀 Распределить</button>
+            <button class="btn btn-primary" onclick="checkSums()">📊 Проверить</button>
+        </div>
+        
+        <div class="buttons-row" style="margin-top:10px;">
+            <button class="btn btn-danger" onclick="clearData()">🗑️ Очистить</button>
+            <button class="btn btn-secondary" onclick="resetAll()">🔄 Сбросить</button>
+        </div>
+        
+        <div class="status-bar">
+            <span class="status-text">
+                <span class="status-icon">✅</span>
+                <span id="statusText">Готов к работе</span>
+            </span>
+            <span id="statusBadge"><span class="badge badge-success">Готов</span></span>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+    
+    <!-- ПРАВАЯ ПАНЕЛЬ: Предпросмотр и Лог -->
+    <div>
+        <div class="panel">
+            <h2><span class="icon">👁️</span> Предпросмотр</h2>
+            <div style="overflow-x: auto;">
+                <table class="preview-table" id="previewTable">
+                    <thead>
+                        <tr>
+                            <th>Строка</th>
+                            <th>C</th>
+                            <th>D</th>
+                            <th>E</th>
+                            <th>F</th>
+                            <th>G</th>
+                            <th>H</th>
+                            <th>I</th>
+                            <th>J</th>
+                            <th>K</th>
+                            <th>L</th>
+                            <th>Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody id="previewBody">
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="updatePreview()" style="margin-top:10px;">🔄 Обновить предпросмотр</button>
+        </div>
+        
+        <div class="panel" style="margin-top:20px;">
+            <h2><span class="icon">📋</span> Лог операций</h2>
+            <div class="log-area" id="logArea">
+                ✅ Программа загружена
+                📊 Веб-версия Excel Распределителя
+                💡 Загрузите Excel файл для начала работы
+            </div>
+            <div style="margin-top:10px; display:flex; gap:10px;">
+                <button class="btn btn-sm btn-secondary" onclick="clearLog()">🗑️ Очистить лог</button>
+                <button class="btn btn-sm btn-primary" onclick="copyLog()">📋 Копировать лог</button>
+                <button class="btn btn-sm btn-success" onclick="downloadLog()">💾 Скачать лог</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// ОСНОВНОЙ КОД
+// ============================================================
+
+let workbook = null;
+let worksheet = null;
+let currentData = null;
+let colLetters = ['C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+let colNames = ['ОПЛ', 'Естеств.', 'Техника', 'С/х', 'Искусство', 'Худ. лит.', 'Лит. дош.', 'Прочие', 'Справоч.', 'Краевед.'];
+
+// ============================================================
+// ИНИЦИАЛИЗАЦИЯ
+// ============================================================
+
+function init() {
+    // Создаём сетку целевых значений
+    const grid = document.getElementById('targetGrid');
+    grid.innerHTML = '';
+    
+    colLetters.forEach((col, i) => {
+        const div = document.createElement('div');
+        div.className = 'target-item';
+        div.innerHTML = `
+            <label>${col} (${colNames[i]}):</label>
+            <input type="number" id="target_${col}" value="0" step="1">
+        `;
+        grid.appendChild(div);
+    });
+    
+    // Обработчик загрузки файла
+    document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+    
+    // Перетаскивание файла
+    const dropZone = document.getElementById('fileUpload');
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#27ae60';
+    });
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.borderColor = '#bdc3c7';
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#bdc3c7';
+        if (e.dataTransfer.files.length > 0) {
+            document.getElementById('fileInput').files = e.dataTransfer.files;
+            handleFileUpload();
+        }
+    });
+    
+    updatePreview();
+    log('✅ Веб-версия Excel Распределителя загружена', 'success');
+    log('💡 Загрузите Excel файл для начала работы', 'info');
+}
+
+// ============================================================
+// РАБОТА С ФАЙЛОМ
+// ============================================================
+
+function handleFileUpload() {
+    const fileInput = document.getElementById('fileInput');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        log('❌ Файл не выбран', 'error');
+        return;
+    }
+    
+    log(`📂 Загружаю файл: ${file.name}`, 'info');
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = new Uint8Array(e.target.result);
+            workbook = XLSX.read(data, { type: 'array' });
+            
+            // Показываем информацию о файле
+            const info = document.getElementById('fileInfo');
+            info.style.display = 'block';
+            document.getElementById('fileName').textContent = `Файл: ${file.name}`;
+            document.getElementById('fileSheets').textContent = `Листы: ${workbook.SheetNames.join(', ')}`;
+            
+            // Если лист с таким именем есть - загружаем
+            const sheetName = document.getElementById('sheetName').value;
+            if (workbook.SheetNames.includes(sheetName)) {
+                loadSheet(sheetName);
+            } else if (workbook.SheetNames.length > 0) {
+                loadSheet(workbook.SheetNames[0]);
+                document.getElementById('sheetName').value = workbook.SheetNames[0];
+            }
+            
+            log(`✅ Файл загружен: ${file.name}`, 'success');
+            log(`📋 Доступные листы: ${workbook.SheetNames.join(', ')}`, 'info');
+            
+        } catch (err) {
+            log(`❌ Ошибка загрузки файла: ${err.message}`, 'error');
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function loadSheet(sheetName) {
+    try {
+        worksheet = workbook.Sheets[sheetName];
+        log(`✅ Лист "${sheetName}" загружен`, 'success');
+        
+        // Загружаем целевые значения из строки 34
+        loadTargetsFromSheet();
+        
+        updatePreview();
+        updateStatus('✅ Лист загружен', 'success');
+        
+    } catch (err) {
+        log(`❌ Ошибка загрузки листа: ${err.message}`, 'error');
+    }
+}
+
+function loadTargetsFromSheet() {
+    if (!worksheet) return;
+    
+    const data = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+    
+    // Ищем строку 34 (индекс 33)
+    if (data.length >= 34) {
+        const row34 = data[33];
+        colLetters.forEach((col, i) => {
+            const colNum = getColumnIndex(col);
+            if (row34[colNum] !== undefined && row34[colNum] !== '') {
+                document.getElementById(`target_${col}`).value = row34[colNum];
+            }
+        });
+        log('📊 Загружены итоговые значения из строки 34', 'info');
+    }
+}
+
+function getColumnIndex(col) {
+    let index = 0;
+    for (let i = 0; i < col.length; i++) {
+        index = index * 26 + (col.charCodeAt(i) - 64);
+    }
+    return index - 1; // для массива
+}
+
+// ============================================================
+// ГЕНЕРАЦИЯ ЧИСЕЛ
+// ============================================================
+
+function generateNumbers(count, targetSum) {
+    if (targetSum <= 0) {
+        return Array(count).fill(0);
+    }
+    
+    if (targetSum < count) {
+        const numbers = Array(count).fill(0);
+        let remaining = targetSum;
+        let i = 0;
+        while (remaining > 0) {
+            numbers[i % count] += 1;
+            remaining--;
+            i++;
+        }
+        return numbers;
+    }
+    
+    const avg = targetSum / count;
+    const numbers = [];
+    
+    for (let i = 0; i < count; i++) {
+        const deviation = Math.round((Math.random() - 0.5) * avg * 0.6);
+        let num = Math.round(avg + deviation);
+        num = Math.max(0, num);
+        numbers.push(num);
+    }
+    
+    // Корректируем сумму
+    let diff = targetSum - numbers.reduce((a, b) => a + b, 0);
+    
+    if (diff > 0) {
+        for (let i = 0; i < count && diff > 0; i++) {
+            numbers[i] += 1;
+            diff--;
+        }
+    } else if (diff < 0) {
+        for (let i = 0; i < count && diff < 0; i++) {
+            if (numbers[i] > 0) {
+                numbers[i] -= 1;
+                diff++;
+            }
+        }
+    }
+    
+    return numbers;
+}
+
+// ============================================================
+// ОСНОВНАЯ ФУНКЦИЯ РАСПРЕДЕЛЕНИЯ
+// ============================================================
+
+function distributeData() {
+    if (!worksheet) {
+        log('❌ Сначала загрузите Excel файл!', 'error');
+        return;
+    }
+    
+    log('🔄 Начинаю распределение...', 'info');
+    updateStatus('⏳ Выполняется...', 'warning');
+    updateProgress(10);
+    
+    try {
+        const sheetName = document.getElementById('sheetName').value;
+        const startRow = parseInt(document.getElementById('startRow').value) - 1; // 0-based
+        const endRow = parseInt(document.getElementById('endRow').value) - 1;
+        const excludeStr = document.getElementById('excludeRows').value;
+        const excludeRows = excludeStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+        const mode = document.getElementById('distributeMode').value;
+        
+        // Получаем целевые значения
+        const colTargets = {};
+        colLetters.forEach(col => {
+            const val = parseInt(document.getElementById(`target_${col}`).value) || 0;
+            colTargets[col] = val;
+        });
+        
+        // Конвертируем данные в массив
+        const data = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+        
+        // Получаем строки для заполнения
+        const rows = [];
+        for (let r = startRow; r <= endRow; r++) {
+            if (!excludeRows.includes(r + 1)) {
+                rows.push(r);
+            }
+        }
+        
+        const rowCount = rows.length;
+        log(`📝 Найдено ${rowCount} строк для заполнения`, 'info');
+        
+        if (rowCount === 0) {
+            log('❌ Нет строк для заполнения!', 'error');
+            return;
+        }
+        
+        updateProgress(30);
+        
+        // Генерируем числа для каждого столбца
+        const colNumbers = {};
+        const colLettersWithTarget = colLetters.filter(col => colTargets[col] > 0);
+        
+        colLettersWithTarget.forEach((col, idx) => {
+            const target = colTargets[col];
+            let numbers = generateNumbers(rowCount, target);
+            
+            // Перемешиваем в зависимости от режима
+            if (mode === 'random') {
+                numbers = shuffleArray(numbers);
+            } else if (mode === 'balanced') {
+                numbers.sort((a, b) => a - b);
+            }
+            // Пропорциональный - оставляем как есть
+            
+            colNumbers[col] = numbers;
+            const sum = numbers.reduce((a, b) => a + b, 0);
+            log(`   ${col}: сумма = ${sum} (цель: ${target}) ${sum === target ? '✅' : '⚠️'}`, sum === target ? 'success' : 'warning');
+        });
+        
+        // Заполняем столбцы, у которых цель = 0
+        colLetters.forEach(col => {
+            if (!colNumbers[col]) {
+                colNumbers[col] = Array(rowCount).fill(0);
+            }
+        });
+        
+        updateProgress(60);
+        
+        // Заполняем данные
+        const colIndices = {};
+        colLetters.forEach(col => {
+            colIndices[col] = getColumnIndex(col);
+        });
+        
+        rows.forEach((row, i) => {
+            if (!data[row]) {
+                data[row] = [];
+            }
+            colLetters.forEach(col => {
+                const idx = colIndices[col];
+                data[row][idx] = colNumbers[col][i] || 0;
+            });
+        });
+        
+        updateProgress(80);
+        
+        // Обновляем строку 34
+        if (!data[33]) {
+            data[33] = [];
+        }
+        colLetters.forEach(col => {
+            const idx = colIndices[col];
+            data[33][idx] = colTargets[col] || 0;
+        });
+        
+        // Создаём новый лист
+        const newSheet = XLSX.utils.aoa_to_sheet(data);
+        workbook.Sheets[sheetName] = newSheet;
+        
+        updateProgress(90);
+        
+        // Скачиваем файл
+        const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([wbout], { type: 'application/octet-stream' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `распределенный_${new Date().toISOString().slice(0,10)}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        updateProgress(100);
+        updateStatus('✅ Готово! Файл скачан', 'success');
+        
+        log(`✅ Файл сохранён: распределенный_${new Date().toISOString().slice(0,10)}.xlsx`, 'success');
+        log('✅ Распределение завершено!', 'success');
+        
+        // Проверка результатов
+        let allGood = true;
+        colLetters.forEach(col => {
+            const sum = colNumbers[col].reduce((a, b) => a + b, 0);
+            if (sum !== colTargets[col]) {
+                allGood = false;
+            }
+        });
+        
+        if (allGood) {
+            log('🎯 ИДЕАЛЬНЫЙ БАЛАНС! Все суммы совпадают!', 'success');
+        } else {
+            log('⚠️ Есть расхождения в суммах', 'warning');
+        }
+        
+        updatePreview();
+        
+    } catch (err) {
+        log(`❌ Ошибка: ${err.message}`, 'error');
+        updateStatus('❌ Ошибка выполнения', 'error');
+        console.error(err);
+    }
+}
+
+// ============================================================
+// ПРОВЕРКА СУММ
+// ============================================================
+
+function checkSums() {
+    if (!worksheet) {
+        log('❌ Сначала загрузите Excel файл!', 'error');
+        return;
+    }
+    
+    try {
+        const data = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+        const startRow = parseInt(document.getElementById('startRow').value) - 1;
+        const endRow = parseInt(document.getElementById('endRow').value) - 1;
+        const excludeStr = document.getElementById('excludeRows').value;
+        const excludeRows = excludeStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+        
+        const colIndices = {};
+        colLetters.forEach(col => {
+            colIndices[col] = getColumnIndex(col);
+        });
+        
+        log('📊 Проверка сумм...', 'info');
+        let allGood = true;
+        
+        colLetters.forEach(col => {
+            let sum = 0;
+            const idx = colIndices[col];
+            for (let r = startRow; r <= endRow; r++) {
+                if (excludeRows.includes(r + 1)) continue;
+                if (data[r] && data[r][idx] !== undefined && data[r][idx] !== '') {
+                    sum += Number(data[r][idx]) || 0;
+                }
+            }
+            
+            const target = parseInt(document.getElementById(`target_${col}`).value) || 0;
+            const status = sum === target ? '✅' : '⚠️';
+            const color = sum === target ? 'success' : 'warning';
+            log(`   ${col}: сумма = ${sum} (цель: ${target}) ${status}`, color);
+            if (sum !== target) allGood = false;
+        });
+        
+        if (allGood) {
+            log('🎯 ВСЕ СУММЫ СОВПАДАЮТ! Идеальный баланс!', 'success');
+            updateStatus('✅ Баланс достигнут', 'success');
+        } else {
+            log('⚠️ Есть расхождения в суммах', 'warning');
+            updateStatus('⚠️ Есть расхождения', 'warning');
+        }
+        
+    } catch (err) {
+        log(`❌ Ошибка при проверке: ${err.message}`, 'error');
+    }
+}
+
+// ============================================================
+// ОЧИСТКА ДАННЫХ
+// ============================================================
+
+function clearData() {
+    if (!worksheet) {
+        log('❌ Сначала загрузите Excel файл!', 'error');
+        return;
+    }
+    
+    if (!confirm('Очистить все ячейки в диапазоне?')) return;
+    
+    try {
+        const data = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+        const startRow = parseInt(document.getElementById('startRow').value) - 1;
+        const endRow = parseInt(document.getElementById('endRow').value) - 1;
+        const excludeStr = document.getElementById('excludeRows').value;
+        const excludeRows = excludeStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+        
+        const colIndices = {};
+        colLetters.forEach(col => {
+            colIndices[col] = getColumnIndex(col);
+        });
+        
+        for (let r = startRow; r <= endRow; r++) {
+            if (excludeRows.includes(r + 1)) continue;
+            if (!data[r]) data[r] = [];
+            colLetters.forEach(col => {
+                data[r][colIndices[col]] = '';
+            });
+        }
+        
+        const sheetName = document.getElementById('sheetName').value;
+        const newSheet = XLSX.utils.aoa_to_sheet(data);
+        workbook.Sheets[sheetName] = newSheet;
+        
+        const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([wbout], { type: 'application/octet-stream' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `очищенный_${new Date().toISOString().slice(0,10)}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        log(`🗑️ Ячейки очищены в строках ${startRow + 1}-${endRow + 1}`, 'warning');
+        updatePreview();
+        updateStatus('🗑️ Ячейки очищены', 'warning');
+        
+    } catch (err) {
+        log(`❌ Ошибка при очистке: ${err.message}`, 'error');
+    }
+}
+
+function resetAll() {
+    if (!confirm('Сбросить все настройки?')) return;
+    
+    document.getElementById('sheetName').value = 'Выдача книг';
+    document.getElementById('startRow').value = '3';
+    document.getElementById('endRow').value = '33';
+    document.getElementById('excludeRows').value = '9,14,16,23,30';
+    document.getElementById('distributeMode').value = 'proportional';
+    
+    colLetters.forEach(col => {
+        document.getElementById(`target_${col}`).value = '0';
+    });
+    
+    log('🔄 Все настройки сброшены', 'info');
+    updatePreview();
+    updateStatus('✅ Готов к работе', 'success');
+}
+
+// ============================================================
+// ПРЕДПРОСМОТР
+// ============================================================
+
+function updatePreview() {
+    const tbody = document.getElementById('previewBody');
+    tbody.innerHTML = '';
+    
+    const startRow = parseInt(document.getElementById('startRow').value) || 3;
+    const endRow = parseInt(document.getElementById('endRow').value) || 33;
+    const excludeStr = document.getElementById('excludeRows').value;
+    const excludeRows = excludeStr.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+    
+    // Показываем до 12 строк
+    const maxShow = Math.min(endRow, startRow + 11);
+    
+    for (let row = startRow; row <= maxShow; row++) {
+        const tr = document.createElement('tr');
+        const isExcluded = excludeRows.includes(row);
+        if (isExcluded) tr.className = 'excluded';
+        
+        const td = document.createElement('td');
+        td.textContent = row;
+        tr.appendChild(td);
+        
+        let rowSum = 0;
+        colLetters.forEach(col => {
+            const td = document.createElement('td');
+            const val = getPreviewValue(row, col);
+            td.textContent = val !== undefined && val !== '' ? val : '⬜';
+            if (isExcluded) td.textContent = '🚫';
+            tr.appendChild(td);
+            if (!isExcluded && !isNaN(Number(val))) {
+                rowSum += Number(val);
+            }
+        });
+        
+        const tdSum = document.createElement('td');
+        tdSum.textContent = isExcluded ? '🚫' : rowSum;
+        tr.appendChild(tdSum);
+        tbody.appendChild(tr);
+    }
+    
+    // Показываем итоговую строку
+    const totalTr = document.createElement('tr');
+    totalTr.className = 'total-row';
+    const tdTotal = document.createElement('td');
+    tdTotal.textContent = '34';
+    totalTr.appendChild(tdTotal);
+    
+    let totalSum = 0;
+    colLetters.forEach(col => {
+        const td = document.createElement('td');
+        const val = document.getElementById(`target_${col}`).value;
+        td.textContent = val || '';
+        totalTr.appendChild(td);
+        if (val) totalSum += Number(val);
+    });
+    
+    const tdSumTotal = document.createElement('td');
+    tdSumTotal.textContent = totalSum || '';
+    totalTr.appendChild(tdSumTotal);
+    tbody.appendChild(totalTr);
+}
+
+function getPreviewValue(row, col) {
+    if (!worksheet) return '';
+    try {
+        const data = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+        const idx = getColumnIndex(col);
+        if (data[row - 1] && data[row - 1][idx] !== undefined) {
+            return data[row - 1][idx];
+        }
+        return '';
+    } catch {
+        return '';
+    }
+}
+
+// ============================================================
+// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+// ============================================================
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function updateStatus(text, type) {
+    const el = document.getElementById('statusText');
+    const badge = document.getElementById('statusBadge');
+    el.textContent = text;
+    
+    const icons = {
+        'success': '✅',
+        'error': '❌',
+        'warning': '⚠️',
+        'info': 'ℹ️'
+    };
+    document.querySelector('.status-icon').textContent = icons[type] || '✅';
+    
+    const badgeClasses = {
+        'success': 'badge-success',
+        'error': 'badge-danger',
+        'warning': 'badge-warning',
+        'info': 'badge-info'
+    };
+    badge.innerHTML = `<span class="badge ${badgeClasses[type] || 'badge-success'}">${text.split(' ')[0]}</span>`;
+}
+
+function updateProgress(value) {
+    document.getElementById('progressFill').style.width = value + '%';
+}
+
+function log(message, type) {
+    const area = document.getElementById('logArea');
+    const colors = {
+        'error': 'error',
+        'success': 'success',
+        'warning': 'warning',
+        'info': 'info'
+    };
+    const className = colors[type] || '';
+    area.innerHTML += `<div class="${className}">${message}</div>`;
+    area.scrollTop = area.scrollHeight;
+}
+
+function clearLog() {
+    document.getElementById('logArea').innerHTML = '📋 Лог очищен';
+}
+
+function copyLog() {
+    const text = document.getElementById('logArea').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        log('📋 Лог скопирован в буфер обмена', 'success');
+    }).catch(() => {
+        // fallback
+        const range = document.createRange();
+        range.selectNode(document.getElementById('logArea'));
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        document.execCommand('copy');
+        log('📋 Лог скопирован в буфер обмена', 'success');
+    });
+}
+
+function downloadLog() {
+    const text = document.getElementById('logArea').innerText;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `лог_${new Date().toISOString().slice(0,10)}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// ============================================================
+// ЗАПУСК
+// ============================================================
+
+init();
+</script>
+
+</body>
+</html>
